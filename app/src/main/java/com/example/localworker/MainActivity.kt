@@ -23,7 +23,161 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            Text("Main Activity")
+
+            var currentScreen by remember {
+                mutableStateOf("login")
+            }
+
+            var isKannada by remember {
+                mutableStateOf(false)
+            }
+
+            Surface(
+                modifier = Modifier.fillMaxSize()
+            ) {
+
+                when (currentScreen) {
+
+                    "login" -> {
+
+                        LoginScreen(
+                            isKannada = isKannada,
+
+                            onLanguageChange = {
+                                isKannada = it
+                            },
+
+                            onWorkerLogin = {
+                                currentScreen = "worker"
+                            },
+
+                            onUserLogin = {
+                                currentScreen = "user"
+                            }
+                        )
+                    }
+
+                    "worker" -> {
+                        WorkerRegistrationScreen(
+                            isKannada = isKannada
+                        )
+                    }
+
+                    "user" -> {
+                        UserWorkerListScreen(
+                            isKannada = isKannada
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun LoginScreen(
+    isKannada: Boolean,
+    onLanguageChange: (Boolean) -> Unit,
+    onWorkerLogin: () -> Unit,
+    onUserLogin: () -> Unit
+) {
+
+    var phone by remember {
+        mutableStateOf("")
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(20.dp),
+
+        verticalArrangement = Arrangement.Center
+    ) {
+
+        Text(
+            text =
+                if (isKannada)
+                    "ಲೋಕಲ್ ವರ್ಕರ್ ಆಪ್"
+                else
+                    "Local Worker App",
+
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+
+            Text(
+                if (isKannada)
+                    "ಕನ್ನಡ"
+                else
+                    "Kannada"
+            )
+
+            Switch(
+                checked = isKannada,
+                onCheckedChange = {
+                    onLanguageChange(it)
+                }
+            )
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        OutlinedTextField(
+            value = phone,
+            onValueChange = {
+                phone = it
+            },
+
+            label = {
+                Text(
+                    if (isKannada)
+                        "ಫೋನ್ ಸಂಖ್ಯೆ"
+                    else
+                        "Phone Number"
+                )
+            },
+
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Button(
+            onClick = {
+                onWorkerLogin()
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+
+            Text(
+                if (isKannada)
+                    "ಕಾರ್ಮಿಕ ಲಾಗಿನ್"
+                else
+                    "Worker Login"
+            )
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Button(
+            onClick = {
+                onUserLogin()
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+
+            Text(
+                if (isKannada)
+                    "ಬಳಕೆದಾರ ಲಾಗಿನ್"
+                else
+                    "User Login"
+            )
         }
     }
 }
@@ -45,6 +199,7 @@ fun WorkerRegistrationScreen(
 
     val database = FirebaseDatabase.getInstance().reference
     val context = LocalContext.current
+    val activity = context as android.app.Activity
 
     LazyColumn(
         modifier = Modifier
@@ -69,16 +224,12 @@ fun WorkerRegistrationScreen(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-
                 label = {
                     Text(
-                        if (isKannada)
-                            "ಹೆಸರು"
-                        else
-                            "Name"
+                        if (isKannada) "ಹೆಸರು"
+                        else "Name"
                     )
                 },
-
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -87,16 +238,12 @@ fun WorkerRegistrationScreen(
             OutlinedTextField(
                 value = phone,
                 onValueChange = { phone = it },
-
                 label = {
                     Text(
-                        if (isKannada)
-                            "ಫೋನ್ ಸಂಖ್ಯೆ"
-                        else
-                            "Phone Number"
+                        if (isKannada) "ಫೋನ್ ಸಂಖ್ಯೆ"
+                        else "Phone Number"
                     )
                 },
-
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -105,16 +252,12 @@ fun WorkerRegistrationScreen(
             OutlinedTextField(
                 value = skill,
                 onValueChange = { skill = it },
-
                 label = {
                     Text(
-                        if (isKannada)
-                            "ಕೆಲಸದ ಕೌಶಲ್ಯ"
-                        else
-                            "Skill"
+                        if (isKannada) "ಕೆಲಸದ ಕೌಶಲ್ಯ"
+                        else "Skill"
                     )
                 },
-
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -123,16 +266,12 @@ fun WorkerRegistrationScreen(
             OutlinedTextField(
                 value = area,
                 onValueChange = { area = it },
-
                 label = {
                     Text(
-                        if (isKannada)
-                            "ಪ್ರದೇಶ"
-                        else
-                            "Area"
+                        if (isKannada) "ಪ್ರದೇಶ"
+                        else "Area"
                     )
                 },
-
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -141,16 +280,12 @@ fun WorkerRegistrationScreen(
             OutlinedTextField(
                 value = rate,
                 onValueChange = { rate = it },
-
                 label = {
                     Text(
-                        if (isKannada)
-                            "ದಿನಸಿ ವೇತನ"
-                        else
-                            "Daily Rate"
+                        if (isKannada) "ದಿನಸಿ ವೇತನ"
+                        else "Daily Rate"
                     )
                 },
-
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -159,16 +294,12 @@ fun WorkerRegistrationScreen(
             OutlinedTextField(
                 value = rating,
                 onValueChange = { rating = it },
-
                 label = {
                     Text(
-                        if (isKannada)
-                            "ರೇಟಿಂಗ್"
-                        else
-                            "Rating"
+                        if (isKannada) "ರೇಟಿಂಗ್"
+                        else "Rating"
                     )
                 },
-
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -177,16 +308,12 @@ fun WorkerRegistrationScreen(
             OutlinedTextField(
                 value = experience,
                 onValueChange = { experience = it },
-
                 label = {
                     Text(
-                        if (isKannada)
-                            "ಅನುಭವ"
-                        else
-                            "Experience"
+                        if (isKannada) "ಅನುಭವ"
+                        else "Experience"
                     )
                 },
-
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -195,16 +322,12 @@ fun WorkerRegistrationScreen(
             OutlinedTextField(
                 value = imageUrl,
                 onValueChange = { imageUrl = it },
-
                 label = {
                     Text(
-                        if (isKannada)
-                            "ಫೋಟೋ URL"
-                        else
-                            "Photo URL"
+                        if (isKannada) "ಫೋಟೋ URL"
+                        else "Photo URL"
                     )
                 },
-
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -254,29 +377,15 @@ fun WorkerRegistrationScreen(
                     database.child("workers")
                         .child(workerId)
                         .setValue(worker)
-                        .addOnSuccessListener {
 
-                            Toast.makeText(
-                                context,
-
-                                if (isKannada)
-                                    "ಕಾರ್ಮಿಕರನ್ನು ಉಳಿಸಲಾಗಿದೆ"
-                                else
-                                    "Worker Saved Successfully",
-
-                                Toast.LENGTH_SHORT
-                            ).show()
-
-                            name = ""
-                            phone = ""
-                            skill = ""
-                            area = ""
-                            rate = ""
-                            rating = ""
-                            experience = ""
-                            imageUrl = ""
-                            available = false
-                        }
+                    Toast.makeText(
+                        context,
+                        if (isKannada)
+                            "ಕಾರ್ಮಿಕರನ್ನು ಉಳಿಸಲಾಗಿದೆ"
+                        else
+                            "Worker Saved Successfully",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 },
 
                 modifier = Modifier.fillMaxWidth()
@@ -287,6 +396,23 @@ fun WorkerRegistrationScreen(
                         "ಉಳಿಸಿ"
                     else
                         "Save Worker"
+                )
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Button(
+                onClick = {
+                    activity.finish()
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+
+                Text(
+                    if (isKannada)
+                        "ಹಿಂದೆ ಹೋಗಿ"
+                    else
+                        "Back"
                 )
             }
         }
@@ -304,6 +430,7 @@ fun UserWorkerListScreen(
 
     val database = FirebaseDatabase.getInstance().reference
     val context = LocalContext.current
+    val activity = context as android.app.Activity
 
     val workerList = remember {
         mutableStateListOf<Worker>()
@@ -373,17 +500,17 @@ fun UserWorkerListScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        LazyColumn {
+        LazyColumn(
+            modifier = Modifier.weight(1f)
+        ) {
 
             items(
-
                 workerList.filter {
 
                     it.name.contains(searchText, true) ||
                             it.skill.contains(searchText, true) ||
                             it.area.contains(searchText, true)
                 }
-
             ) { worker ->
 
                 Card(
@@ -406,72 +533,13 @@ fun UserWorkerListScreen(
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        Text(
-                            if (isKannada)
-                                "ಹೆಸರು: ${worker.name}"
-                            else
-                                "Name: ${worker.name}"
-                        )
-
-                        Text(
-                            if (isKannada)
-                                "ಫೋನ್: ${worker.phone}"
-                            else
-                                "Phone: ${worker.phone}"
-                        )
-
-                        Text(
-                            if (isKannada)
-                                "ಕೆಲಸ: ${worker.skill}"
-                            else
-                                "Skill: ${worker.skill}"
-                        )
-
-                        Text(
-                            if (isKannada)
-                                "ಪ್ರದೇಶ: ${worker.area}"
-                            else
-                                "Area: ${worker.area}"
-                        )
-
-                        Text(
-                            if (isKannada)
-                                "ವೇತನ: ₹${worker.rate}"
-                            else
-                                "Rate: ₹${worker.rate}"
-                        )
-
-                        Text(
-                            if (isKannada)
-                                "ರೇಟಿಂಗ್: ${worker.rating}"
-                            else
-                                "Rating: ${worker.rating}"
-                        )
-
-                        Text(
-                            if (isKannada)
-                                "ಅನುಭವ: ${worker.experience}"
-                            else
-                                "Experience: ${worker.experience}"
-                        )
-
-                        Text(
-                            text =
-                                if (worker.available) {
-
-                                    if (isKannada)
-                                        "ಲಭ್ಯವಿದೆ ✅"
-                                    else
-                                        "Available ✅"
-
-                                } else {
-
-                                    if (isKannada)
-                                        "ಲಭ್ಯವಿಲ್ಲ ❌"
-                                    else
-                                        "Not Available ❌"
-                                }
-                        )
+                        Text("Name: ${worker.name}")
+                        Text("Phone: ${worker.phone}")
+                        Text("Skill: ${worker.skill}")
+                        Text("Area: ${worker.area}")
+                        Text("Rate: ₹${worker.rate}")
+                        Text("Rating: ${worker.rating}")
+                        Text("Experience: ${worker.experience}")
 
                         Spacer(modifier = Modifier.height(10.dp))
 
@@ -485,7 +553,6 @@ fun UserWorkerListScreen(
 
                                 context.startActivity(intent)
                             },
-
                             modifier = Modifier.fillMaxWidth()
                         ) {
 
@@ -499,6 +566,23 @@ fun UserWorkerListScreen(
                     }
                 }
             }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Button(
+            onClick = {
+                activity.finish()
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+
+            Text(
+                if (isKannada)
+                    "ಹಿಂದೆ ಹೋಗಿ"
+                else
+                    "Back"
+            )
         }
     }
 }
